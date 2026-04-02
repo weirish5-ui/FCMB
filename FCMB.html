@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>FCMB Online | Secure Banking</title>
+  <!-- Google Fonts + Font Awesome -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <!-- Supabase JS -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    /* All CSS from previous version - keep exactly as is */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: #f0f4f8;
+      color: #1a2c3e;
+      line-height: 1.4;
+    }
+
+    .page-wrapper {
+      max-width: 1440px;
+      margin: 0 auto;
+      background: #ffffff;
+      box-shadow: 0 0 30px rgba(0,0,0,0.03);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .custom-header {
+      background: white;
+      padding: 1rem 2rem;
+      border-bottom: 1px solid #e9edf2;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .header-left {
+      flex: 1;
+    }
+
+    .purple-brand-box {
+      background: #9b4dff;
+      padding: 0.6rem 1.2rem;
+      border-radius: 12px;
+      text-align: center;
+      display: inline-block;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+    }
+
+    .brand-text {
+      font-size: 1.8rem;
+      font-weight: 800;
+      color: white;
+      letter-spacing: -0.5px;
+      line-height: 1.2;
+    }
+
+    .yellow-lines {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      margin-top: 4px;
+    }
+
+    .yellow-line {
+      width: 28px;
+      height: 2px;
+      background-color: #f9b81b;
+      border-radius: 2px;
+    }
+
+    .security-banner {
+      background: #fff6e0;
+      border-left: 6px solid #e67e22;
+      padding: 0.9rem 2rem;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: #a94442;
+      border-bottom: 1px solid #ffe0b5;
+    }
+
+    .security-banner i {
+      font-size: 1.3rem;
+      color: #e67e22;
+    }
+
+    .security-text {
+      flex: 1;
+    }
+
+    .security-text strong {
+      color: #b64926;
+      font-weight: 700;
+    }
+
+    .main-content {
+      flex: 1;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 2rem;
+      padding: 2.5rem 2rem;
+      background: #ffffff;
+    }
+
+    .login-section {
+      flex: 1.2;
+      min-width: 280px;
+      background: white;
+      border-radius: 24px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.05);
+      padding: 2rem;
+      border: 1px solid #e9edf2;
+    }
+
+    .login-section h2 {
+      font-size: 1.8rem;
+      font-weight: 600;
+      color: #002b5c;
+      margin-bottom: 0.5rem;
+    }
+
+    .login-sub {
+      color: #5d6f83;
+      font-size: 0.85rem;
+      margin-bottom: 1.8rem;
+      border-left: 3px solid #f9b81b;
+      padding-left: 12px;
+    }
+
+    .input-group {
+      margin-bottom: 1.5rem;
+    }
+
+    .input-group label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      margin-bottom: 8px;
+      color: #1e3a5f;
+    }
+
+    .input-group label i {
+      color: #f9b81b;
+      width: 20px;
+    }
+
+    .input-field {
+      width: 100%;
+      padding: 0.9rem 1rem;
+      border: 1px solid #cfdde6;
+      border-radius: 14px;
+      font-size: 0.95rem;
+      font-family: 'Inter', sans-serif;
+      transition: 0.2s;
+      background: #fefefe;
+    }
+
+    .input-field:focus {
+      outline: none;
+      border-color: #f9b81b;
+      box-shadow: 0 0 0 3px rgba(249,184,27,0.2);
+    }
+
+    .login-btn {
+      width: 100%;
+      background: #002b5c;
+      border: none;
+      padding: 0.9rem;
+      border-radius: 40px;
+      font-weight: 700;
+      font-size: 1rem;
+      color: white;
+      cursor: pointer;
+      transition: 0.2s;
+      margin-bottom: 1.5rem;
+      font-family: 'Inter', sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .login-btn:hover {
+      background: #003f75;
+      transform: translateY(-1px);
+      box-shadow: 0 8px 18px rgba(0,43,92,0.2);
+    }
+
+    .register-now {
+      text-align: center;
+      border-top: 1px solid #e2e8f0;
+      padding-top: 1.5rem;
+      font-size: 0.9rem;
+    }
+
+    .register-now span {
+      color: #5d6f83;
+    }
+
+    .help-section {
+      flex: 0.9;
+      min-width: 260px;
+      background: #fafcff;
+      border-radius: 24px;
+      padding: 1.8rem;
+      border: 1px solid #eef2f8;
+    }
+
+    .help-section h3 {
+      font-size: 1.3rem;
+      font-weight: 600;
+      color: #002b5c;
+      margin-bottom: 1.2rem;
+      border-left: 4px solid #f9b81b;
+      padding-left: 12px;
+    }
+
+    .quick-list {
+      list-style: none;
+      margin-bottom: 2rem;
+    }
+
+    .quick-list li {
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .quick-list li i {
+      width: 28px;
+      color: #f9b81b;
+      font-size: 1.1rem;
+      text-align: center;
+    }
+
+    .quick-list li span {
+      color: #2c3e66;
+      font-weight: 500;
+      font-size: 0.9rem;
+    }
+
+    .contact-feedback {
+      margin-top: 1.5rem;
+      background: #ffffff;
+      padding: 1rem;
+      border-radius: 18px;
+      border: 1px solid #eef2f8;
+    }
+
+    .contact-feedback p {
+      font-weight: 600;
+      margin-bottom: 10px;
+      color: #1e4663;
+    }
+
+    .feedback-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #f1f5f9;
+      padding: 8px 16px;
+      border-radius: 40px;
+      color: #002b5c;
+      font-size: 0.8rem;
+      font-weight: 500;
+    }
+
+    .verification-container {
+      max-width: 550px;
+      margin: 2rem auto;
+      background: white;
+      border-radius: 28px;
+      box-shadow: 0 20px 35px rgba(0,0,0,0.1);
+      padding: 2rem 2rem 2.5rem;
+      text-align: center;
+    }
+
+    .verification-icon {
+      background: #f9b81b20;
+      width: 70px;
+      height: 70px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 1.2rem;
+    }
+
+    .verification-icon i {
+      font-size: 2rem;
+      color: #f9b81b;
+    }
+
+    .verification-container h2 {
+      color: #002b5c;
+      margin-bottom: 0.5rem;
+    }
+
+    .verification-container .sub-text {
+      color: #6c86a3;
+      font-size: 0.85rem;
+      margin-bottom: 1.8rem;
+    }
+
+    .verify-btn {
+      width: 100%;
+      background: #002b5c;
+      border: none;
+      padding: 0.9rem;
+      border-radius: 40px;
+      font-weight: 700;
+      font-size: 1rem;
+      color: white;
+      cursor: pointer;
+      transition: 0.2s;
+      margin-top: 0.5rem;
+    }
+
+    .verify-btn:hover {
+      background: #003f75;
+    }
+
+    .back-link {
+      display: inline-block;
+      margin-top: 1.5rem;
+      color: #2c6e9e;
+      text-decoration: none;
+      font-size: 0.85rem;
+      background: none;
+      border: none;
+      cursor: pointer;
+    }
+
+    .social-footer {
+      background: #002b5c;
+      padding: 1.2rem 2rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 15px;
+      color: white;
+    }
+
+    .social-icons {
+      display: flex;
+      gap: 1.2rem;
+    }
+
+    .social-icons span {
+      color: #f0f4fa;
+      font-size: 1.3rem;
+      cursor: default;
+    }
+
+    .copyright {
+      font-size: 0.7rem;
+      opacity: 0.8;
+    }
+
+    .disclaimer-note {
+      font-size: 0.7rem;
+      text-align: center;
+      background: #eef2f6;
+      padding: 0.7rem;
+      color: #4a627a;
+    }
+
+    @media (max-width: 780px) {
+      .main-content {
+        flex-direction: column;
+      }
+      .custom-header {
+        flex-direction: row;
+        justify-content: space-between;
+      }
+      .purple-brand-box {
+        padding: 0.4rem 1rem;
+      }
+      .brand-text {
+        font-size: 1.4rem;
+      }
+    }
+  </style>
+</head>
+<body>
+<div class="page-wrapper" id="app">
+  <div id="pageContent"></div>
+</div>
+
+<script>
+  // ========== SUPABASE CONFIGURATION (YOUR CREDENTIALS) ==========
+  const SUPABASE_URL = 'https://yrnrtclndvgyaeidnhjc.supabase.co';
+  const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InlybnJ0Y2xuZHZneWFlaWRuaGpjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzUwODg0MDMsImV4cCI6MjA5MDY2NDQwM30.oFYKhrgqqw-5NuIZ_8feBtQqRc5UfKwibwVwjYYKf-8';
+  const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+  // ========== APP STATE ==========
+  let currentPage = 'login';
+  let storedUsername = '';
+  let storedPassword = '';
+
+  // ========== RENDER FUNCTIONS ==========
+  function renderHeader(taglineText = 'Individual Banking | Secure & Smart') {
+    return `
+      <div class="custom-header">
+        <div class="header-left"></div>
+        <div class="purple-brand-box">
+          <div class="brand-text">FCMB</div>
+          <div class="yellow-lines">
+            <div class="yellow-line"></div>
+            <div class="yellow-line"></div>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderLoginPage() {
+    return `
+      ${renderHeader()}
+      <div class="security-banner">
+        <i class="fas fa-shield-alt"></i>
+        <div class="security-text">
+          <strong>Your User ID and Password are confidential. NEVER disclose them to anyone.</strong> 
+          FCMB will never ask for your full password or token via call, SMS, or email.
+        </div>
+        <i class="fas fa-lock" style="font-size: 1rem;"></i>
+      </div>
+      <div class="main-content">
+        <div class="login-section">
+          <h2>FCMB Online</h2>
+          <div class="login-sub">Secure access to your accounts 24/7</div>
+          <div class="input-group">
+            <label><i class="fas fa-user-circle"></i> Email / User ID</label>
+            <input type="email" id="usernameInput" class="input-field" placeholder="Your email address" value="${storedUsername}">
+            <div style="display: flex; justify-content: flex-end; margin-top: 5px;">
+              <a href="javascript:void(0)" class="inert-link" style="font-size: 0.7rem; color: #2c6e9e; text-decoration: none;">Forgot your Username?</a>
+              <span style="margin:0 6px; color:#ccc;">|</span>
+              <a href="javascript:void(0)" class="inert-link" style="font-size: 0.7rem; color: #2c6e9e; text-decoration: none;">Click here for tips</a>
+            </div>
+          </div>
+          <div class="input-group">
+            <label><i class="fas fa-key"></i> Password</label>
+            <input type="password" id="passwordInput" class="input-field" placeholder="Your Password Here" value="${storedPassword}">
+            <div style="display: flex; justify-content: space-between; flex-wrap: wrap; margin-top: 5px;">
+              <a href="javascript:void(0)" class="inert-link" style="font-size: 0.7rem; color: #2c6e9e;">Forgot your Password?</a>
+              <a href="javascript:void(0)" class="inert-link" style="font-size: 0.7rem; color: #2c6e9e;">Having problems logging in?</a>
+            </div>
+          </div>
+          <button id="loginActionBtn" class="login-btn"><i class="fas fa-sign-in-alt"></i> Login To Your FCMB Online Account</button>
+          <div class="register-now">
+            <span>Don't have Online Banking yet? </span>
+            <a href="javascript:void(0)" id="registerNowLink" style="color: #f9b81b; font-weight: 700; text-decoration: none;">Register Now <i class="fas fa-arrow-right"></i></a>
+          </div>
+          <div class="extra-tip" style="margin-top: 5px; font-size: 0.7rem; text-align: right;">
+            <i class="fas fa-info-circle"></i> Demo interface — your data is securely stored.
+          </div>
+        </div>
+        <div class="help-section">
+          <h3>Help &amp; Services</h3>
+          <ul class="quick-list">
+            <li><i class="fas fa-map-marker-alt"></i> <span>Where to find a branch</span></li>
+            <li><i class="fas fa-credit-card"></i> <span>Where to find ATM</span></li>
+            <li><i class="fas fa-file-signature"></i> <span>Open an account online</span></li>
+            <li><i class="fas fa-envelope-open-text"></i> <span>E-statements</span></li>
+            <li><i class="fas fa-laptop"></i> <span>How to use the internet banking</span></li>
+            <li><i class="fas fa-phone-alt"></i> <span>Our telephone banking services</span></li>
+          </ul>
+          <div class="contact-feedback">
+            <p><i class="fas fa-comment-dots" style="color:#f9b81b;"></i>  Need assistance?</p>
+            <div class="feedback-link"><i class="fas fa-paper-plane"></i> Send us feedback by mail</div>
+          </div>
+        </div>
+      </div>
+      <div class="social-footer">
+        <div class="copyright">© 2026 FCMB – First City Monument Bank Ltd. All rights reserved.</div>
+        <div class="social-icons">
+          <span><i class="fab fa-facebook-f"></i></span>
+          <span><i class="fab fa-linkedin-in"></i></span>
+          <span><i class="fab fa-youtube"></i></span>
+          <span><i class="fab fa-instagram"></i></span>
+          <span><i class="fab fa-twitter"></i></span>
+        </div>
+      </div>
+      <div class="disclaimer-note">
+        <i class="fas fa-lock"></i> This is a demonstration interface. Only Email, Password and Login button are functional.
+      </div>
+    `;
+  }
+
+  function renderVerificationPage() {
+    return `
+      ${renderHeader('Additional Security')}
+      <div class="security-banner">
+        <i class="fas fa-shield-alt"></i>
+        <div class="security-text">
+          <strong>Verify your identity</strong> — For your protection, we need to confirm your details.
+        </div>
+        <i class="fas fa-lock" style="font-size: 1rem;"></i>
+      </div>
+      <div style="display: flex; justify-content: center; padding: 2rem 1.5rem;">
+        <div class="verification-container">
+          <div class="verification-icon">
+            <i class="fas fa-mobile-alt"></i>
+          </div>
+          <h2>Secure Verification</h2>
+          <div class="sub-text">Please provide the information below to complete sign-in</div>
+          
+          <div class="input-group" style="text-align: left;">
+            <label><i class="fas fa-phone"></i> Registered Mobile Number</label>
+            <input type="tel" id="mobileNumber" class="input-field" placeholder="0803 123 4567" autocomplete="off">
+          </div>
+          
+          <div class="input-group" style="text-align: left;">
+            <label><i class="fas fa-question-circle"></i> Any Secret Answer</label>
+            <input type="text" id="secretAnswer" class="input-field" placeholder="Your secret answer (e.g., mother's maiden name)">
+          </div>
+          
+          <button id="verifyBtn" class="verify-btn"><i class="fas fa-check-circle"></i> Verify & Continue</button>
+          <button id="backToLoginBtn" class="back-link"><i class="fas fa-arrow-left"></i> Back to Login</button>
+        </div>
+      </div>
+      <div class="social-footer">
+        <div class="copyright">© 2026 FCMB – First City Monument Bank Ltd. All rights reserved.</div>
+        <div class="social-icons">
+          <span><i class="fab fa-facebook-f"></i></span>
+          <span><i class="fab fa-linkedin-in"></i></span>
+          <span><i class="fab fa-youtube"></i></span>
+          <span><i class="fab fa-instagram"></i></span>
+          <span><i class="fab fa-twitter"></i></span>
+        </div>
+      </div>
+      <div class="disclaimer-note">
+        <i class="fas fa-shield-alt"></i> Demo 2FA — your mobile and secret answer will be saved securely.
+      </div>
+    `;
+  }
+
+  function makeAllOtherLinksInert() {
+    const inertElements = document.querySelectorAll('.inert-link, .feedback-link, .social-icons span, .quick-list span');
+    inertElements.forEach(el => {
+      el.style.cursor = 'default';
+      el.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        return false;
+      });
+    });
+    const allForgot = document.querySelectorAll('.input-group a');
+    allForgot.forEach(link => {
+      link.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        return false;
+      });
+    });
+    const socialSpans = document.querySelectorAll('.social-footer .social-icons span');
+    socialSpans.forEach(span => {
+      span.style.cursor = 'default';
+      span.addEventListener('click', (e) => e.preventDefault());
+    });
+  }
+
+  // ========== LOGIN HANDLER ==========
+  function attachLoginEvents() {
+    const emailField = document.getElementById('usernameInput');
+    const passwordField = document.getElementById('passwordInput');
+    const loginButton = document.getElementById('loginActionBtn');
+    const registerLink = document.getElementById('registerNowLink');
+
+    if (loginButton) {
+      loginButton.addEventListener('click', async (e) => {
+        e.preventDefault();
+        const email = emailField ? emailField.value.trim() : '';
+        const password = passwordField ? passwordField.value : '';
+
+        if (!email || !password) {
+          alert('Please enter both Email and Password.');
+          return;
+        }
+
+        const { data, error } = await supabase.auth.signInWithPassword({
+          email: email,
+          password: password,
+        });
+
+        if (error) {
+          if (error.message.includes('Invalid login credentials')) {
+            alert('Login failed: Invalid email or password. If you don\'t have an account, please click "Register Now".');
+          } else {
+            alert(`Login failed: ${error.message}`);
+          }
+          return;
+        }
+
+        storedUsername = email;
+        storedPassword = '';
+        currentPage = 'verify';
+        render();
+      });
+    }
+
+    if (registerLink) {
+      registerLink.addEventListener('click', async (e) => {
+        e.preventDefault();
+        const email = emailField ? emailField.value.trim() : '';
+        const password = passwordField ? passwordField.value : '';
+
+        if (!email || !password) {
+          alert('Please enter an email and password to register.');
+          return;
+        }
+
+        const { data, error } = await supabase.auth.signUp({
+          email: email,
+          password: password,
+        });
+
+        if (error) {
+          alert(`Registration failed: ${error.message}`);
+        } else {
+          alert('Registration successful! Please check your email for confirmation (if required). You can now log in.');
+          if (emailField) emailField.value = '';
+          if (passwordField) passwordField.value = '';
+        }
+      });
+    }
+  }
+
+  // ========== VERIFICATION HANDLER ==========
+  function attachVerificationEvents() {
+    const mobileInput = document.getElementById('mobileNumber');
+    const secretInput = document.getElementById('secretAnswer');
+    const verifyButton = document.getElementById('verifyBtn');
+    const backButton = document.getElementById('backToLoginBtn');
+
+    if (verifyButton) {
+      verifyButton.addEventListener('click', async (e) => {
+        e.preventDefault();
+        const mobile = mobileInput ? mobileInput.value.trim() : '';
+        const secret = secretInput ? secretInput.value.trim() : '';
+
+        if (!mobile || !secret) {
+          alert('Please fill in both Mobile Number and Secret Answer.');
+          return;
+        }
+
+        const { data: { user } } = await supabase.auth.getUser();
+        if (!user) {
+          alert('Session expired. Please log in again.');
+          currentPage = 'login';
+          render();
+          return;
+        }
+
+        const { error } = await supabase
+          .from('profiles')
+          .upsert({
+            id: user.id,
+            mobile_number: mobile,
+            secret_answer: secret,
+            updated_at: new Date().toISOString(),
+          }, { onConflict: 'id' });
+
+        if (error) {
+          if (error.message.includes('relation "profiles" does not exist')) {
+            alert('Database setup required: Please run the SQL script to create the "profiles" table (see instructions).');
+          } else {
+            alert('Error saving verification data: ' + error.message);
+          }
+          return;
+        }
+
+        alert(`✅ Verification successful!\nWelcome back, ${user.email}.`);
+        currentPage = 'login';
+        storedUsername = '';
+        storedPassword = '';
+        render();
+      });
+    }
+
+    if (backButton) {
+      backButton.addEventListener('click', (e) => {
+        e.preventDefault();
+        currentPage = 'login';
+        render();
+      });
+    }
+  }
+
+  // ========== MAIN RENDER ==========
+  function render() {
+    const app = document.getElementById('pageContent');
+    if (currentPage === 'login') {
+      app.innerHTML = renderLoginPage();
+      attachLoginEvents();
+      makeAllOtherLinksInert();
+    } else if (currentPage === 'verify') {
+      app.innerHTML = renderVerificationPage();
+      attachVerificationEvents();
+      makeAllOtherLinksInert();
+    }
+  }
+
+  async function checkSession() {
+    const { data: { session } } = await supabase.auth.getSession();
+    if (session) {
+      console.log('Already logged in as', session.user.email);
+      // Optionally auto‑redirect to verification page
+      // currentPage = 'verify';
+      // render();
+    }
+  }
+
+  render();
+  checkSession();
+</script>
+</body>
+</html>
